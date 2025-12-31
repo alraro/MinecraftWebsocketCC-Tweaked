@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC Farm Status</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛏️ MC Farm Status</h1>
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Disconnected</span>
+            </div>
+        </header>
+
+        <div class="config-panel">
+            <h2>🔌 WebSocket Connection</h2>
+            <div class="config-row">
+                <input type="text" id="wsUrl" placeholder="WebSocket URL (e.g., ws://localhost:5757)" value="ws://localhost:5757">
+                <button id="connectBtn">Connect</button>
+            </div>
+        </div>
+
+        <div class="data-grid" id="dataGrid">
+            <!-- Data cards will be dynamically generated here -->
+            <div class="data-card">
+                <h3>Waiting for data...</h3>
+                <div class="value">--</div>
+            </div>
+        </div>
+
+        <div class="log-panel">
+            <h2>📋 Event Log</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">
+                    <span class="timestamp">[--:--:--]</span>
+                    Ready to connect...
+                </div>
+            </div>
+        </div>
+
+        <div class="raw-data">
+            <h2>📦 Raw Data</h2>
+            <pre id="rawData">No data received yet...</pre>
+        </div>
+
+        <footer>
+            <p>ComputerCraft: Tweaked WebSocket Monitor</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
