@@ -13,6 +13,17 @@ const logContainer = document.getElementById('logContainer');
 const rawDataEl = document.getElementById('rawData');
 
 /**
+ * Escape HTML to prevent XSS attacks
+ * @param {string} str - String to escape
+ * @returns {string} Escaped string
+ */
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+/**
  * Get current timestamp in HH:MM:SS format
  */
 function getTimestamp() {
@@ -28,7 +39,13 @@ function getTimestamp() {
 function addLog(message, type = 'info') {
     const entry = document.createElement('div');
     entry.className = `log-entry ${type}`;
-    entry.innerHTML = `<span class="timestamp">[${getTimestamp()}]</span> ${message}`;
+    
+    const timestamp = document.createElement('span');
+    timestamp.className = 'timestamp';
+    timestamp.textContent = `[${getTimestamp()}]`;
+    
+    entry.appendChild(timestamp);
+    entry.appendChild(document.createTextNode(' ' + message));
     logContainer.appendChild(entry);
     logContainer.scrollTop = logContainer.scrollHeight;
 
@@ -72,6 +89,29 @@ function formatKey(key) {
 }
 
 /**
+ * Create a data card element safely (no innerHTML)
+ * @param {string} title - Card title
+ * @param {string} value - Card value
+ * @returns {HTMLElement} Card element
+ */
+function createDataCard(title, value) {
+    const card = document.createElement('div');
+    card.className = 'data-card';
+    
+    const h3 = document.createElement('h3');
+    h3.textContent = title;
+    
+    const valueDiv = document.createElement('div');
+    valueDiv.className = 'value';
+    valueDiv.textContent = value;
+    
+    card.appendChild(h3);
+    card.appendChild(valueDiv);
+    
+    return card;
+}
+
+/**
  * Update the data grid with received data
  * @param {*} data - Data received from WebSocket
  */
@@ -80,11 +120,7 @@ function updateDataGrid(data) {
 
     if (typeof data === 'object' && data !== null) {
         for (const [key, value] of Object.entries(data)) {
-            const card = document.createElement('div');
-            card.className = 'data-card';
-            
             let displayValue = value;
-            let unit = '';
 
             // Handle different value types
             if (typeof value === 'object') {
@@ -93,21 +129,15 @@ function updateDataGrid(data) {
                 displayValue = value ? '✅ Yes' : '❌ No';
             } else if (typeof value === 'number') {
                 displayValue = value.toLocaleString();
+            } else {
+                displayValue = String(value);
             }
 
-            card.innerHTML = `
-                <h3>${formatKey(key)}</h3>
-                <div class="value">${displayValue}<span class="unit">${unit}</span></div>
-            `;
+            const card = createDataCard(formatKey(key), displayValue);
             dataGrid.appendChild(card);
         }
     } else {
-        const card = document.createElement('div');
-        card.className = 'data-card';
-        card.innerHTML = `
-            <h3>Value</h3>
-            <div class="value">${data}</div>
-        `;
+        const card = createDataCard('Value', String(data));
         dataGrid.appendChild(card);
     }
 }
